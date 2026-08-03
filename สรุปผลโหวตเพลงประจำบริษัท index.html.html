@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สรุปผลโหวตเพลงประจำบริษัท</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f6f2;
+    --paper-alt:#eeece4;
+    --ink:#1c2430;
+    --ink-soft:#5b6470;
+    --navy:#1f3350;
+    --navy-deep:#152436;
+    --gold:#c9962f;
+    --gold-soft:#e9c93f;
+    --teal:#3b7d76;
+    --line:#dcd8cd;
+    --card:#ffffff;
+    --song2:#7a8ba0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Sarabun',sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 80px;}
+
+  /* Header */
+  header{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding-bottom:28px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:32px;
+  }
+  .eyebrow{
+    font-family:'Kanit',sans-serif;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    color:var(--gold);
+    font-weight:600;
+    text-transform:uppercase;
+  }
+  h1{
+    font-family:'Kanit',sans-serif;
+    font-weight:700;
+    font-size:32px;
+    margin:2px 0 4px;
+    color:var(--navy-deep);
+    letter-spacing:-0.01em;
+  }
+  .subtitle{color:var(--ink-soft);font-size:15px;}
+
+  /* Stat strip */
+  .stat-strip{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:32px;
+  }
+  .stat{
+    background:var(--card);
+    padding:20px 22px;
+  }
+  .stat .num{
+    font-family:'Kanit',sans-serif;
+    font-size:30px;
+    font-weight:700;
+    color:var(--navy-deep);
+    line-height:1.1;
+  }
+  .stat .label{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+
+  /* Winner banner */
+  .winner-banner{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);
+    border-radius:12px;
+    padding:26px 28px;
+    color:#f4efe4;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    margin-bottom:36px;
+    position:relative;
+    overflow:hidden;
+  }
+  .winner-banner::after{
+    content:"";
+    position:absolute;
+    right:-40px;top:-40px;
+    width:160px;height:160px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(201,150,47,0.25),transparent 70%);
+  }
+  .winner-left .tag{
+    font-family:'Kanit',sans-serif;
+    font-size:11.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+  }
+  .winner-left .name{
+    font-family:'Kanit',sans-serif;
+    font-size:26px;
+    font-weight:700;
+    margin-top:4px;
+  }
+  .winner-left .desc{font-size:13.5px;color:#c7cedb;margin-top:4px;}
+  .winner-right{
+    text-align:right;
+    z-index:1;
+  }
+  .winner-right .pct{
+    font-family:'Kanit',sans-serif;
+    font-size:38px;
+    font-weight:800;
+    color:var(--gold);
+  }
+  .winner-right .cnt{font-size:13px;color:#c7cedb;}
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    gap:4px;
+    margin-bottom:24px;
+    border-bottom:1px solid var(--line);
+  }
+  .tab-btn{
+    font-family:'Kanit',sans-serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink-soft);
+    background:none;
+    border:none;
+    padding:10px 18px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:.15s;
+  }
+  .tab-btn:hover{color:var(--navy-deep);}
+  .tab-btn.active{color:var(--navy-deep);border-bottom-color:var(--gold);}
+
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  /* Overview bars */
+  .song-row{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:12px;
+  }
+  .song-row .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:10px;
+  }
+  .song-row .top .sname{
+    font-family:'Kanit',sans-serif;
+    font-weight:600;
+    font-size:17px;
+    color:var(--navy-deep);
+  }
+  .song-row .top .rank{
+    font-size:12px;
+    color:#fff;
+    background:var(--gold);
+    padding:2px 8px;
+    border-radius:20px;
+    margin-right:8px;
+    font-family:'Kanit',sans-serif;
+    font-weight:600;
+  }
+  .song-row .top .snum{
+    font-family:'Kanit',sans-serif;
+    font-size:18px;
+    font-weight:700;
+    color:var(--navy-deep);
+  }
+  .bar-track{
+    background:var(--paper-alt);
+    border-radius:6px;
+    height:14px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    border-radius:6px;
+    background:var(--navy);
+    transition:width .6s ease;
+  }
+  .bar-fill.gold{background:linear-gradient(90deg,var(--gold),#e0b45a);}
+  .bar-fill.mute{background:#b7bcc4;}
+
+  /* section headers */
+  .section-title{
+    font-family:'Kanit',sans-serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--navy-deep);
+    margin:28px 0 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-title::before{
+    content:"";
+    width:4px;height:16px;
+    background:var(--gold);
+    border-radius:2px;
+  }
+
+  /* Department controls */
+  .controls{
+    display:flex;
+    gap:10px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  input[type="text"]{
+    font-family:'Sarabun',sans-serif;
+    font-size:14px;
+    padding:9px 14px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--card);
+    flex:1;
+    min-width:200px;
+    outline:none;
+  }
+  input[type="text"]:focus{border-color:var(--navy);}
+  select{
+    font-family:'Sarabun',sans-serif;
+    font-size:14px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--card);
+    color:var(--ink);
+  }
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  thead th{
+    font-family:'Kanit',sans-serif;
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+    text-align:left;
+    padding:12px 16px;
+    background:var(--paper-alt);
+    border-bottom:1px solid var(--line);
+  }
+  tbody td{
+    padding:12px 16px;
+    font-size:14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#faf9f6;}
+  .dept-name{font-weight:600;color:var(--navy-deep);}
+  .mini-bars{display:flex;flex-direction:column;gap:4px;min-width:180px;}
+  .mini-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-soft);}
+  .mini-track{flex:1;height:8px;background:var(--paper-alt);border-radius:4px;overflow:hidden;}
+  .mini-fill{height:100%;border-radius:4px;}
+  .mini-fill.s1{background:var(--navy);}
+  .mini-fill.s2{background:var(--song2);}
+  .mini-fill.s3{background:#b7bcc4;}
+  .mini-num{width:18px;text-align:right;font-family:'Kanit',sans-serif;font-weight:600;color:var(--ink);}
+  .total-cell{font-family:'Kanit',sans-serif;font-weight:700;font-size:15px;color:var(--navy-deep);}
+
+  /* By-song panel */
+  .song-detail-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:22px 24px;
+    margin-bottom:20px;
+  }
+  .song-detail-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .song-detail-head .name{
+    font-family:'Kanit',sans-serif;
+    font-size:19px;
+    font-weight:700;
+    color:var(--navy-deep);
+  }
+  .song-detail-head .meta{font-size:13px;color:var(--ink-soft);}
+
+  /* Watch / listen button — clear affordance that this is clickable */
+  .watch-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Kanit',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:#fff;
+    background:var(--teal);
+    padding:7px 14px;
+    border-radius:20px;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+    box-shadow:0 1px 2px rgba(0,0,0,0.08);
+    white-space:nowrap;
+  }
+  .watch-btn:hover{
+    background:#2f6a64;
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(59,125,118,0.3);
+  }
+  .watch-btn:active{transform:translateY(0);}
+  .watch-btn svg{flex-shrink:0;}
+  .watch-btn.on-dark{
+    background:rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.35);
+    color:#f4efe4;
+  }
+  .watch-btn.on-dark:hover{background:rgba(255,255,255,0.24);}
+  .watch-btn.small{padding:5px 11px;font-size:12px;}
+  .dept-chip-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .dept-chip{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--paper-alt);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:5px 12px;
+    font-size:12.5px;
+    color:var(--ink);
+  }
+  .dept-chip b{
+    font-family:'Kanit',sans-serif;
+    color:var(--navy-deep);
+  }
+
+  footer{
+    margin-top:40px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    font-size:12px;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  @media (max-width:640px){
+    .stat-strip{grid-template-columns:1fr;}
+    .winner-banner{flex-direction:column;align-items:flex-start;}
+    .winner-right{text-align:left;}
+    h1{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Final Round · ผลโหวตอย่างเป็นทางการ</div>
+    <h1>สรุปผลการโหวตเพลงประจำบริษัท</h1>
+    <div class="subtitle" id="subtitleText">กำลังโหลดข้อมูล…</div>
+  </header>
+
+  <div class="stat-strip" id="statStrip"></div>
+
+  <div class="winner-banner" id="winnerBanner"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview">ภาพรวม</button>
+    <button class="tab-btn" data-tab="dept">รายหน่วยงาน</button>
+    <button class="tab-btn" data-tab="song">รายเพลง</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="panel-overview">
+    <div class="section-title">คะแนนรวมทั้งบริษัท</div>
+    <div id="overviewBars"></div>
+  </div>
+
+  <!-- BY DEPARTMENT -->
+  <div class="panel" id="panel-dept">
+    <div class="controls" style="margin-bottom:8px;">
+      <span style="font-size:13px;color:var(--ink-soft);">ฟังผลงานประกอบการพิจารณา:</span>
+      <div id="deptQuickLinks" style="display:flex;gap:8px;"></div>
+    </div>
+    <div class="controls">
+      <input type="text" id="deptSearch" placeholder="ค้นหาหน่วยงาน / สาขา...">
+      <select id="deptSort">
+        <option value="total-desc">จำนวนโหวตมากไปน้อย</option>
+        <option value="total-asc">จำนวนโหวตน้อยไปมาก</option>
+        <option value="name-asc">ชื่อหน่วยงาน (ก-ฮ)</option>
+      </select>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>หน่วยงาน/ฝ่าย</th>
+          <th style="text-align:center;">รวม</th>
+          <th>สัดส่วนคะแนนต่อเพลง</th>
+        </tr>
+      </thead>
+      <tbody id="deptTable"></tbody>
+    </table>
+  </div>
+
+  <!-- BY SONG -->
+  <div class="panel" id="panel-song">
+    <div id="songDetail"></div>
+  </div>
+
+  <footer>
+    <span id="footLeft"></span>
+    <span>จัดทำเพื่อการนำเสนอผู้บริหาร</span>
+  </footer>
+
+</div>
+
+<script>
+const DATA = {
+  "total_votes": 141,
+  "song_totals": {"หมายเลข 01": 85, "หมายเลข 02": 52, "ยังไม่มีเพลงที่ถูกใจ": 4},
+  "departments": [
+    {"name": "สาขารัถการ", "total": 11, "หมายเลข 01": 5, "หมายเลข 02": 6, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาเมืองเขารูปช้าง", "total": 11, "หมายเลข 01": 7, "หมายเลข 02": 4, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาปุณณกัณฑ์", "total": 9, "หมายเลข 01": 7, "หมายเลข 02": 2, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาเมืองสิงหนคร", "total": 8, "หมายเลข 01": 6, "หมายเลข 02": 2, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาเมืองบ้านพรุ", "total": 8, "หมายเลข 01": 4, "หมายเลข 02": 4, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "ฝ่ายอำนวยการและบริหารทั่วไป", "total": 8, "หมายเลข 01": 4, "หมายเลข 02": 3, "ยังไม่มีเพลงที่ถูกใจ": 1},
+    {"name": "สาขาเมืองรัตภูมิ", "total": 8, "หมายเลข 01": 6, "หมายเลข 02": 1, "ยังไม่มีเพลงที่ถูกใจ": 1},
+    {"name": "สาขาเมืองจะนะ", "total": 8, "หมายเลข 01": 5, "หมายเลข 02": 3, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาเมืองปัตตานี", "total": 7, "หมายเลข 01": 5, "หมายเลข 02": 2, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาเมืองสงขลา", "total": 7, "หมายเลข 01": 2, "หมายเลข 02": 5, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาแยกป่าไม้", "total": 6, "หมายเลข 01": 5, "หมายเลข 02": 1, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาห้าแยกฉลอง", "total": 6, "หมายเลข 01": 4, "หมายเลข 02": 2, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาเชิงทะเล", "total": 6, "หมายเลข 01": 5, "หมายเลข 02": 1, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาแยกบางใหญ่", "total": 6, "หมายเลข 01": 3, "หมายเลข 02": 3, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขาหน้าสวน", "total": 5, "หมายเลข 01": 2, "หมายเลข 02": 3, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "สาขานิพัทธ์อุทิศ 3", "total": 5, "หมายเลข 01": 3, "หมายเลข 02": 2, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "ฝ่ายบัญชี", "total": 4, "หมายเลข 01": 4, "หมายเลข 02": 0, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "ฝ่ายทรัพยากรมนุษย์", "total": 4, "หมายเลข 01": 2, "หมายเลข 02": 2, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "ฝ่ายการขายและการตลาด", "total": 4, "หมายเลข 01": 2, "หมายเลข 02": 1, "ยังไม่มีเพลงที่ถูกใจ": 1},
+    {"name": "ฝ่ายการเงิน และฝ่ายการลงทุนสัมพันธ์", "total": 3, "หมายเลข 01": 0, "หมายเลข 02": 3, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "ฝ่ายข้อมูลสารสนเทศ", "total": 3, "หมายเลข 01": 3, "หมายเลข 02": 0, "ยังไม่มีเพลงที่ถูกใจ": 0},
+    {"name": "ฝ่ายบริหารสาขา (ส่วนกลาง)", "total": 2, "หมายเลข 01": 0, "หมายเลข 02": 1, "ยังไม่มีเพลงที่ถูกใจ": 1},
+    {"name": "ฝ่ายระบบคุณภาพ", "total": 2, "หมายเลข 01": 1, "หมายเลข 02": 1, "ยังไม่มีเพลงที่ถูกใจ": 0}
+  ]
+};
+
+const SONGS = ["หมายเลข 01", "หมายเลข 02", "ยังไม่มีเพลงที่ถูกใจ"];
+const SONG_LABELS = {
+  "หมายเลข 01": "เพลงหมายเลข 01",
+  "หมายเลข 02": "เพลงหมายเลข 02",
+  "ยังไม่มีเพลงที่ถูกใจ": "ยังไม่มีเพลงที่ถูกใจ"
+};
+const SONG_CLASS = {"หมายเลข 01":"s1","หมายเลข 02":"s2","ยังไม่มีเพลงที่ถูกใจ":"s3"};
+const SONG_LINKS = {
+  "หมายเลข 01": "https://youtube.com/shorts/SR0NKLhYEBE?feature=share",
+  "หมายเลข 02": "https://youtube.com/shorts/E8KJ1jxLDSk?feature=share"
+};
+function watchBtn(song, extraClass){
+  const url = SONG_LINKS[song];
+  if(!url) return '';
+  return `<a class="watch-btn ${extraClass||''}" href="${url}" target="_blank" rel="noopener noreferrer">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    ฟังผลงาน
+  </a>`;
+}
+
+const totalVotes = DATA.total_votes;
+const totalDepts = DATA.departments.length;
+
+// ---------- Header / stat strip ----------
+document.getElementById('subtitleText').textContent =
+  `รวบรวมจากแบบฟอร์มโหวตรอบชิงชนะเลิศ · ผู้โหวตทั้งหมด ${totalVotes} คน จาก ${totalDepts} หน่วยงาน/สาขา`;
+
+const sortedSongs = [...SONGS].sort((a,b)=>DATA.song_totals[b]-DATA.song_totals[a]);
+const winnerSong = sortedSongs[0];
+const winnerVotes = DATA.song_totals[winnerSong];
+const winnerPct = ((winnerVotes/totalVotes)*100).toFixed(1);
+
+document.getElementById('statStrip').innerHTML = `
+  <div class="stat"><div class="num">${totalVotes}</div><div class="label">จำนวนผู้โหวตทั้งหมด</div></div>
+  <div class="stat"><div class="num">${totalDepts}</div><div class="label">หน่วยงาน/สาขาที่เข้าร่วม</div></div>
+`;
+
+document.getElementById('winnerBanner').innerHTML = `
+  <div class="winner-left">
+    <div class="tag">🏆 เพลงที่ได้รับคะแนนโหวตสูงสุด</div>
+    <div class="name">${SONG_LABELS[winnerSong]}</div>
+    <div class="desc">ได้รับคะแนนโหวตนำเป็นอันดับ 1 จากทั้งหมด ${totalVotes} เสียง</div>
+    <div style="margin-top:12px;">${watchBtn(winnerSong,'on-dark')}</div>
+  </div>
+  <div class="winner-right">
+    <div class="pct">${winnerPct}%</div>
+    <div class="cnt">${winnerVotes} คะแนน</div>
+  </div>
+`;
+
+document.getElementById('footLeft').textContent =
+  `อ้างอิงข้อมูลจากไฟล์คำตอบแบบฟอร์ม Google Forms (Final Round) · ${totalVotes} รายการ`;
+
+// ---------- Overview bars ----------
+const maxSong = Math.max(...SONGS.map(s=>DATA.song_totals[s]));
+let ovHtml = '';
+sortedSongs.forEach((s, i)=>{
+  const v = DATA.song_totals[s];
+  const pct = ((v/totalVotes)*100).toFixed(1);
+  const widthPct = (v/maxSong)*100;
+  const fillClass = i===0 ? 'gold' : (s==="ยังไม่มีเพลงที่ถูกใจ" ? 'mute' : '');
+  ovHtml += `
+    <div class="song-row">
+      <div class="top">
+        <div class="sname"><span class="rank">#${i+1}</span>${SONG_LABELS[s]}</div>
+        <div class="snum">${v} เสียง · ${pct}%</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${widthPct}%"></div></div>
+      ${SONG_LINKS[s] ? `<div style="margin-top:12px;">${watchBtn(s)}</div>` : ''}
+    </div>`;
+});
+document.getElementById('overviewBars').innerHTML = ovHtml;
+
+// ---------- Department table ----------
+function renderDeptTable(list){
+  document.getElementById('deptTable').innerHTML = list.map(d=>{
+    const rows = SONGS.map(s=>{
+      const v = d[s];
+      const pct = d.total ? (v/d.total*100) : 0;
+      return `<div class="mini-row">
+        <span style="width:120px;">${SONG_LABELS[s].replace('เพลง','')}</span>
+        <div class="mini-track"><div class="mini-fill ${SONG_CLASS[s]}" style="width:${pct}%"></div></div>
+        <span class="mini-num">${v}</span>
+      </div>`;
+    }).join('');
+    return `<tr>
+      <td class="dept-name">${d.name}</td>
+      <td style="text-align:center;" class="total-cell">${d.total}</td>
+      <td><div class="mini-bars">${rows}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+function applyDeptFilters(){
+  const q = document.getElementById('deptSearch').value.trim().toLowerCase();
+  const sort = document.getElementById('deptSort').value;
+  let list = DATA.departments.filter(d=>d.name.toLowerCase().includes(q));
+  if(sort==='total-desc') list.sort((a,b)=>b.total-a.total);
+  else if(sort==='total-asc') list.sort((a,b)=>a.total-b.total);
+  else if(sort==='name-asc') list.sort((a,b)=>a.name.localeCompare(b.name,'th'));
+  renderDeptTable(list);
+}
+document.getElementById('deptQuickLinks').innerHTML = SONGS
+  .filter(s=>SONG_LINKS[s])
+  .map(s=>watchBtn(s,'small'))
+  .join('');
+
+document.getElementById('deptSearch').addEventListener('input', applyDeptFilters);
+document.getElementById('deptSort').addEventListener('change', applyDeptFilters);
+applyDeptFilters();
+
+// ---------- By song detail ----------
+let songHtml = '';
+sortedSongs.forEach((s,i)=>{
+  const v = DATA.song_totals[s];
+  const pct = ((v/totalVotes)*100).toFixed(1);
+  const depts = DATA.departments
+    .filter(d=>d[s] > 0)
+    .sort((a,b)=>b[s]-a[s]);
+  const chips = depts.map(d=>`<div class="dept-chip">${d.name} <b>${d[s]}</b></div>`).join('');
+  songHtml += `
+    <div class="song-detail-card">
+      <div class="song-detail-head">
+        <div>
+          <div class="name">${i===0?'🏆 ':''}${SONG_LABELS[s]}</div>
+          <div class="meta">${v} คะแนน (${pct}%) จาก ${depts.length} หน่วยงาน</div>
+        </div>
+        ${watchBtn(s)}
+      </div>
+      <div class="dept-chip-list">${chips || '<span style="color:var(--ink-soft);font-size:13px;">ไม่มีข้อมูล</span>'}</div>
+    </div>`;
+});
+document.getElementById('songDetail').innerHTML = songHtml;
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
